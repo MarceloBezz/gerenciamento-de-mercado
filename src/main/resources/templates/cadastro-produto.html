@@ -74,6 +74,23 @@
                             <button id="btn-salvar" type="submit" class="btn-salvar">Cadastrar Produto</button>
                         </div>
                     </form>
+
+                    <section id="historico-precos" class="historico-precos" th:if="${produto.id != null}">
+                        <h2 class="sub-titulo">Histórico de preços</h2>
+                        <p id="historico-precos-mensagem" role="status" aria-live="polite">Carregando histórico...</p>
+                        <div class="historico-tabela-wrapper">
+                            <table id="historico-precos-tabela" class="historico-tabela" hidden>
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Data</th>
+                                        <th scope="col">Preço anterior</th>
+                                        <th scope="col">Preço novo</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="historico-precos-corpo"></tbody>
+                            </table>
+                        </div>
+                    </section>
                 </div>
             </section>
         </section>

@@ -7,6 +7,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -16,6 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 import br.com.fatec.erp.model.dto.DadosVenda;
 import br.com.fatec.erp.model.dto.DashboardEstoqueResumo;
 import br.com.fatec.erp.model.dto.EstoqueProdutoValidade;
+import br.com.fatec.erp.model.dto.HistoricoPrecoDTO;
 import br.com.fatec.erp.model.dto.LoteDTO;
 import br.com.fatec.erp.model.dto.VendaProdutoDTO;
 import br.com.fatec.erp.model.dto.dashboardFinanceiro.DadosEntradaSaida;
@@ -25,6 +27,7 @@ import br.com.fatec.erp.model.dto.dashboardFinanceiro.DadosVendedores;
 import br.com.fatec.erp.security.UsuarioSecurity;
 import br.com.fatec.erp.service.EstoqueService;
 import br.com.fatec.erp.service.FinanceiroService;
+import br.com.fatec.erp.service.HistoricoPrecoService;
 import br.com.fatec.erp.service.LoteService;
 import br.com.fatec.erp.service.VendaService;
 import jakarta.validation.Valid;
@@ -36,16 +39,25 @@ public class ApiController {
     private final EstoqueService estoqueService;
     private final VendaService vendaService;
     private final FinanceiroService financeiroService;
+    private final HistoricoPrecoService historicoPrecoService;
 
     public ApiController(LoteService loteService, EstoqueService estoqueService, VendaService vendaService,
-                         FinanceiroService financeiroService) {
+                         FinanceiroService financeiroService, HistoricoPrecoService historicoPrecoService) {
         this.loteService = loteService;
         this.estoqueService = estoqueService;
         this.vendaService = vendaService;
         this.financeiroService = financeiroService;
+        this.historicoPrecoService = historicoPrecoService;
     }
 
     // ================= ESTOQUE =================
+    @GetMapping("/produtos/{id}/historico-precos")
+    public ResponseEntity<List<HistoricoPrecoDTO>> historicoPrecos(@PathVariable Long id) {
+        return historicoPrecoService.consultar(id)
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
     @GetMapping("/financeiro/dashboard")
     public Page<EstoqueProdutoValidade> listarProdutos(Pageable pageable, @RequestParam(required = false) String produto,
                                                        @RequestParam(required = false) String status) {

@@ -14,11 +14,13 @@
 .geral {
     background-color: white;
     
-    width: 1200px;
-    height: 600px;
+    width: min(1200px, 100%);
+    min-height: 600px;
+    height: auto;
     padding: 40px;
     border-radius: 10px;
     box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    box-sizing: border-box;
 }
 .titulo{
     margin-bottom: 35px;
@@ -145,5 +147,56 @@
 
     opacity: 1;
     transition: opacity 0.5s ease;
+}
+
+.historico-precos {
+    margin-top: 36px;
+    padding-top: 24px;
+    border-top: 1px solid #e5e7eb;
+}
+
+.historico-precos .sub-titulo {
+    margin-bottom: 16px;
+}
+
+.historico-tabela-wrapper {
+    overflow-x: auto;
+}
+
+.historico-tabela {
+    width: 100%;
+    min-width: 420px;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.historico-tabela th,
+.historico-tabela td {
+    padding: 12px 10px;
+    border-bottom: 1px solid #e5e7eb;
+    white-space: nowrap;
+}
+
+.historico-tabela th {
+    color: #4b5563;
+    font-weight: 600;
+}
+
+@media (max-width: 700px) {
+    .main {
+        padding: 20px;
+    }
+
+    .geral {
+        padding: 24px;
+    }
+
+    .linha {
+        flex-direction: column;
+    }
+
+    .bloco-botoes {
+        margin-top: 32px;
+    }
 }
 
