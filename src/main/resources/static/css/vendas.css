@@ -118,6 +118,26 @@ main {
     margin-bottom: 25px;
 }
 
+.resumo-diario .card h3 {
+    color: #6b7280;
+}
+
+.resumo-diario .card p {
+    margin: 0;
+    color: #1f2937;
+}
+
+.erro-resumo-diario {
+    color: #b91c1c;
+    margin: -12px 0 16px;
+}
+
+@media (max-width: 700px) {
+    .resumo-diario {
+        flex-direction: column;
+    }
+}
+
 .card {
     flex: 1;
     background: white;

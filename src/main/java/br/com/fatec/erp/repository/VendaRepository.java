@@ -12,6 +12,8 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface VendaRepository extends JpaRepository<Venda, Long> {
+    long countByDataVenda(LocalDate dataVenda);
+
     @Query("SELECT COALESCE(SUM(v.total), 0) FROM Venda v WHERE v.dataVenda BETWEEN :inicio AND :fim")
     BigDecimal somaTotalPorPeriodo(@Param("inicio") LocalDate inicio, @Param("fim") LocalDate fim);
 

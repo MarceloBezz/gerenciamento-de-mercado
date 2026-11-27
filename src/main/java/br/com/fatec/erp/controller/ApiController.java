@@ -19,6 +19,7 @@ import br.com.fatec.erp.model.dto.DashboardEstoqueResumo;
 import br.com.fatec.erp.model.dto.EstoqueProdutoValidade;
 import br.com.fatec.erp.model.dto.HistoricoPrecoDTO;
 import br.com.fatec.erp.model.dto.LoteDTO;
+import br.com.fatec.erp.model.dto.ResumoVendasDia;
 import br.com.fatec.erp.model.dto.VendaProdutoDTO;
 import br.com.fatec.erp.model.dto.dashboardFinanceiro.DadosEntradaSaida;
 import br.com.fatec.erp.model.dto.dashboardFinanceiro.DadosLucro;
@@ -103,6 +104,11 @@ public class ApiController {
     public Page<DadosVenda> listarVendas(Pageable pageable) {
         var vendas = vendaService.listarVendas(pageable);
         return vendas;
+    }
+
+    @GetMapping("/vendas/resumo-diario")
+    public ResumoVendasDia resumoVendasDiario() {
+        return vendaService.buscarResumoDiario();
     }
 
     // ================= DASHBOARD FINANCEIRO =================

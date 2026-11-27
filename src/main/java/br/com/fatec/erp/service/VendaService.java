@@ -1,6 +1,8 @@
 package br.com.fatec.erp.service;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.LocalDate;
 import java.util.List;
 
 import org.springframework.data.domain.Page;
@@ -12,6 +14,7 @@ import br.com.fatec.erp.model.Estoque;
 import br.com.fatec.erp.model.Produto;
 import br.com.fatec.erp.model.Usuario;
 import br.com.fatec.erp.model.dto.DadosVenda;
+import br.com.fatec.erp.model.dto.ResumoVendasDia;
 import br.com.fatec.erp.model.dto.VendaProdutoDTO;
 import br.com.fatec.erp.model.venda.Venda;
 import br.com.fatec.erp.model.venda.VendaProduto;
@@ -59,6 +62,17 @@ public class VendaService {
 
     public Page<DadosVenda> listarVendas(Pageable pageable) {
         return vendaRepository.findAll(pageable).map(v -> new DadosVenda(v));
+    }
+
+    public ResumoVendasDia buscarResumoDiario() {
+        LocalDate hoje = LocalDate.now();
+        long quantidadeVendas = vendaRepository.countByDataVenda(hoje);
+        BigDecimal faturamentoTotal = vendaRepository.somaTotalPorPeriodo(hoje, hoje);
+        BigDecimal ticketMedio = quantidadeVendas == 0
+                ? BigDecimal.ZERO
+                : faturamentoTotal.divide(BigDecimal.valueOf(quantidadeVendas), 2, RoundingMode.HALF_UP);
+
+        return new ResumoVendasDia(quantidadeVendas, faturamentoTotal, ticketMedio);
     }
 
     /*

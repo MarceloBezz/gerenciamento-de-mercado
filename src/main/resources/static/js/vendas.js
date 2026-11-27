@@ -181,6 +181,36 @@ function alterarTextoMostrandoVendas(valor) {
 
 document.addEventListener("DOMContentLoaded", () => {
     carregarVendas();
+    carregarResumoDiario();
     btn1.classList.add("pagina-ativa");
     linkSelected.classList.add("active");
 });
+
+async function carregarResumoDiario() {
+    try {
+        const resposta = await fetch("/api/vendas/resumo-diario");
+        if (!resposta.ok) {
+            throw new Error(`Erro HTTP: ${resposta.status}`);
+        }
+
+        const resumo = await resposta.json();
+        document.getElementById("quantidade-vendas-hoje").textContent = resumo.quantidadeVendas;
+        document.getElementById("faturamento-hoje").textContent = formatarMoeda(resumo.faturamentoTotal);
+        document.getElementById("ticket-medio-hoje").textContent = formatarMoeda(resumo.ticketMedio);
+    } catch (error) {
+        console.error("Erro ao carregar o resumo diário de vendas:", error);
+        document.getElementById("quantidade-vendas-hoje").textContent = "—";
+        document.getElementById("faturamento-hoje").textContent = "—";
+        document.getElementById("ticket-medio-hoje").textContent = "—";
+        const mensagemErro = document.getElementById("erro-resumo-diario");
+        mensagemErro.textContent = "Não foi possível carregar o resumo diário.";
+        mensagemErro.hidden = false;
+    }
+}
+
+function formatarMoeda(valor) {
+    return new Intl.NumberFormat("pt-BR", {
+        style: "currency",
+        currency: "BRL"
+    }).format(valor);
+}
