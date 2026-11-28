@@ -44,6 +44,12 @@
         <button class="btn-icon" onclick="abrirPopup()">+ Adicionar Item</button>
         <button class="btn-finalizar" onclick="finalizarVenda()">FINALIZAR</button>
       </div>
+      <section id="comprovante-resultado" class="comprovante-resultado" role="status" aria-live="polite" hidden>
+        <p id="mensagem-venda-concluida"></p>
+        <button id="btn-imprimir-comprovante" type="button" class="btn-imprimir-comprovante">
+          <i class="bi bi-printer"></i> Imprimir comprovante
+        </button>
+      </section>
     </main>
   </div>
 

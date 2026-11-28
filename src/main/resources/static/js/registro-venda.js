@@ -1,6 +1,7 @@
 let produtosEstoque = [];
 let itensVenda = [];
 let totalVenda = 0;
+let ultimaVenda = null;
 let page = 0;
 let size = 10;
 let totalPages = 0;
@@ -23,6 +24,8 @@ document.addEventListener("DOMContentLoaded", () => {
 document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("btn1").classList.add("pagina-ativa");
 }); 
+
+document.getElementById("btn-imprimir-comprovante").addEventListener("click", imprimirComprovante);
 
 window.abrirPopup = function () {
   document.getElementById("popup").style.display = "flex";
@@ -316,6 +319,8 @@ window.finalizarVenda = async function () {
   }));
 
   try {
+    ultimaVenda = null;
+    document.getElementById("comprovante-resultado").hidden = true;
     const csrfToken = document.querySelector("meta[name='_csrf']")?.content;
     const csrfHeader = document.querySelector("meta[name='_csrf_header']")?.content;
 
@@ -329,14 +334,89 @@ window.finalizarVenda = async function () {
     });
 
     if (response.ok) {
-      alert("Venda realizada com sucesso!");
+      ultimaVenda = await response.json();
       itensVenda = [];
       atualizarTabelaVenda();
+      document.getElementById("mensagem-venda-concluida").textContent =
+        `Venda #${ultimaVenda.idVenda} realizada com sucesso.`
+      document.getElementById("comprovante-resultado").hidden = false;
+      alert("Venda realizada com sucesso! O comprovante está disponível para impressão.");
     } else {
       const erro = await response.text();
       alert("Erro: " + erro);
     }
   } catch (error) {
+    console.error("Erro ao registrar a venda:", error);
     alert("Erro de comunicação com o servidor.");
   }
 };
+
+function imprimirComprovante() {
+  if (!ultimaVenda) return;
+
+  const janela = window.open("", "_blank", "width=800,height=700");
+  if (!janela) {
+    alert("O navegador bloqueou a janela de impressão. Permita pop-ups para este site e tente novamente.");
+    return;
+  }
+
+  const formatarMoeda = valor => new Intl.NumberFormat("pt-BR", {
+    style: "currency",
+    currency: "BRL"
+  }).format(Number(valor));
+  const escaparHTML = valor => String(valor ?? "").replace(/[&<>"']/g, caractere => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    "\"": "&quot;",
+    "'": "&#39;"
+  })[caractere]);
+  const itens = ultimaVenda.itens.map(item => {
+    const subtotal = Number(item.quantidade) * Number(item.valor);
+    return `
+      <tr>
+        <td>${escaparHTML(item.nomeProduto)}</td>
+        <td>${escaparHTML(item.quantidade)}</td>
+        <td>${formatarMoeda(item.valor)}</td>
+        <td>${formatarMoeda(subtotal)}</td>
+      </tr>
+    `;
+  }).join("");
+  const dataVenda = new Date(`${ultimaVenda.dataVenda}T00:00:00`).toLocaleDateString("pt-BR");
+
+  janela.document.write(`
+    <!DOCTYPE html>
+    <html lang="pt-BR">
+      <head>
+        <meta charset="UTF-8">
+        <title>Comprovante da venda #${escaparHTML(ultimaVenda.idVenda)}</title>
+        <style>
+          body { font-family: Arial, sans-serif; color: #222; margin: 32px; }
+          h1 { margin-bottom: 8px; }
+          .dados { margin: 20px 0; line-height: 1.7; }
+          table { width: 100%; border-collapse: collapse; }
+          th, td { padding: 10px; border-bottom: 1px solid #ddd; text-align: left; }
+          .total { margin-top: 20px; text-align: right; font-size: 20px; font-weight: bold; }
+          @media print { body { margin: 0; } }
+        </style>
+      </head>
+      <body>
+        <h1>Comprovante de venda</h1>
+        <div class="dados">
+          <div>Venda: #${escaparHTML(ultimaVenda.idVenda)}</div>
+          <div>Data: ${escaparHTML(dataVenda)}</div>
+          <div>Vendedor: ${escaparHTML(ultimaVenda.idVendedor)}</div>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Produto</th><th>Qtd.</th><th>Valor unitário</th><th>Subtotal</th></tr>
+          </thead>
+          <tbody>${itens}</tbody>
+        </table>
+        <div class="total">Total: ${formatarMoeda(ultimaVenda.total)}</div>
+        <script>window.addEventListener("load", () => { window.print(); });</script>
+      </body>
+    </html>
+  `);
+  janela.document.close();
+}
