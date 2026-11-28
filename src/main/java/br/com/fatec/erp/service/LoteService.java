@@ -4,10 +4,15 @@ import br.com.fatec.erp.exception.LoteInvalidoException;
 import br.com.fatec.erp.model.Estoque;
 import br.com.fatec.erp.model.Lote;
 import br.com.fatec.erp.model.Produto;
+import br.com.fatec.erp.model.dto.AlertaValidadeDTO;
 import br.com.fatec.erp.model.dto.LoteDTO;
 import br.com.fatec.erp.repository.EstoqueRepository;
 import br.com.fatec.erp.repository.LoteRepository;
 import br.com.fatec.erp.repository.ProdutoRepository;
+
+import java.time.LocalDate;
+import java.util.List;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -36,6 +41,11 @@ public Lote cadastrar(LoteDTO dto) {
     estoque.setQuantidade(estoque.getQuantidade() + dto.quantidade());
     return lote;
 }
+
+    public List<AlertaValidadeDTO> buscarAlertasValidadeProxima() {
+        LocalDate hoje = LocalDate.now();
+        return loteRepository.buscarProdutosComValidadeEntre(hoje, hoje.plusDays(30));
+    }
 
     @Transactional
     public void substituirLote(Long id, LoteDTO dto) {

@@ -57,6 +57,27 @@
                 </div>
             </section>
 
+            <section class="alertas-validade" aria-labelledby="titulo-alertas-validade">
+                <div class="alertas-validade-cabecalho">
+                    <h2 id="titulo-alertas-validade">Vencimentos próximos</h2>
+                    <span id="quantidade-alertas-validade" class="quantidade-alertas-validade">0 produtos</span>
+                </div>
+                <p id="mensagem-alertas-validade" class="mensagem-alertas-validade" role="status">Carregando alertas...</p>
+                <div class="tabela-validade-wrapper">
+                    <table id="tabela-alertas-validade" hidden>
+                        <thead>
+                            <tr>
+                                <th>Produto</th>
+                                <th>Estoque atual</th>
+                                <th>Próximo vencimento</th>
+                                <th>Prazo</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </section>
+
             <section class="barra-acoes">
 
                 <input type="text" placeholder="Buscar produto..." class="input-busca" id="filtro-produto">

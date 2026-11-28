@@ -386,3 +386,72 @@
     text-decoration: underline;
     color: #1d4ed8;
 }
+
+.alertas-validade {
+    margin-bottom: 24px;
+    padding: 18px 20px;
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+}
+
+.alertas-validade-cabecalho {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.alertas-validade-cabecalho h2 {
+    margin: 0;
+    font-size: 18px;
+}
+
+.quantidade-alertas-validade {
+    color: #92400e;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.mensagem-alertas-validade {
+    margin: 8px 0 0;
+    color: #6b7280;
+}
+
+.tabela-validade-wrapper {
+    overflow-x: auto;
+}
+
+.tabela-validade-wrapper table {
+    width: 100%;
+    min-width: 520px;
+    border-collapse: collapse;
+}
+
+.tabela-validade-wrapper th,
+.tabela-validade-wrapper td {
+    padding: 12px 10px;
+    text-align: left;
+    border-top: 1px solid #f1f1f1;
+}
+
+.tabela-validade-wrapper th {
+    color: #6b7280;
+    font-size: 13px;
+}
+
+.tabela-validade-wrapper td {
+    font-size: 14px;
+}
+
+@media (max-width: 640px) {
+    .alertas-validade {
+        padding: 16px 12px;
+    }
+
+    .alertas-validade-cabecalho {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}

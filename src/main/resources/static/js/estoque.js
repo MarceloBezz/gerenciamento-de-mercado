@@ -60,6 +60,7 @@ selectStatus.addEventListener("change", () => {
 document.addEventListener("DOMContentLoaded", () => {
     carregarProdutos();
     carregaResumo();
+    carregarAlertasValidade();
     btn1.classList.add("pagina-ativa")
     linkSelected.classList.add("active")
 });
@@ -69,6 +70,62 @@ async function carregaResumo() {
     const resposta = await fetch(`http://localhost:8080/api/financeiro/dashboard/resumo`);
     const resumo = await resposta.json();
     preencheDados(resumo)
+}
+
+async function carregarAlertasValidade() {
+    const mensagem = document.getElementById("mensagem-alertas-validade");
+    const tabela = document.getElementById("tabela-alertas-validade");
+    const corpo = tabela.querySelector("tbody");
+
+    try {
+        const resposta = await fetch("/api/estoque/lotes-proximos-validade");
+        if (!resposta.ok) throw new Error("Falha ao carregar alertas de validade");
+
+        const alertas = await resposta.json();
+        document.getElementById("quantidade-alertas-validade").textContent =
+            `${alertas.length} ${alertas.length === 1 ? "produto" : "produtos"}`;
+        corpo.replaceChildren();
+
+        if (alertas.length === 0) {
+            tabela.hidden = true;
+            mensagem.textContent = "Nenhum produto com vencimento nos próximos 30 dias.";
+            return;
+        }
+
+        alertas.forEach(alerta => {
+            const linha = document.createElement("tr");
+            const validade = new Date(`${alerta.validadeProxima}T00:00:00`);
+            const diasRestantes = diasAteVencimento(alerta.validadeProxima);
+            const valores = [
+                alerta.nomeProduto,
+                alerta.estoqueAtual,
+                validade.toLocaleDateString("pt-BR"),
+                diasRestantes === 0 ? "Hoje" : `${diasRestantes} dias`
+            ];
+
+            valores.forEach(valor => {
+                const celula = document.createElement("td");
+                celula.textContent = valor;
+                linha.appendChild(celula);
+            });
+            corpo.appendChild(linha);
+        });
+
+        mensagem.textContent = "";
+        tabela.hidden = false;
+    } catch (erro) {
+        tabela.hidden = true;
+        mensagem.textContent = "Não foi possível carregar os alertas de validade.";
+        console.error(erro);
+    }
+}
+
+function diasAteVencimento(dataISO) {
+    const [ano, mes, dia] = dataISO.split("-").map(Number);
+    const hoje = new Date();
+    const vencimentoUTC = Date.UTC(ano, mes - 1, dia);
+    const hojeUTC = Date.UTC(hoje.getFullYear(), hoje.getMonth(), hoje.getDate());
+    return Math.round((vencimentoUTC - hojeUTC) / 86400000);
 }
 
 async function carregarProdutos() {

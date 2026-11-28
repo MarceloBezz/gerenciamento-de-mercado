@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import br.com.fatec.erp.model.dto.DadosVenda;
+import br.com.fatec.erp.model.dto.AlertaValidadeDTO;
 import br.com.fatec.erp.model.dto.DashboardEstoqueResumo;
 import br.com.fatec.erp.model.dto.EstoqueProdutoValidade;
 import br.com.fatec.erp.model.dto.HistoricoPrecoDTO;
@@ -68,6 +69,11 @@ public class ApiController {
     @GetMapping("/financeiro/dashboard/resumo")
     public DashboardEstoqueResumo resumo() {
         return estoqueService.buscarResumo();
+    }
+
+    @GetMapping("/estoque/lotes-proximos-validade")
+    public List<AlertaValidadeDTO> listarAlertasValidade() {
+        return loteService.buscarAlertasValidadeProxima();
     }
 
     // ================= ENTRADAS E SAIDAS =================

@@ -20,6 +20,7 @@ public class Configuracoes {
         return http
                 .authorizeHttpRequests(req -> {
                     req.requestMatchers(HttpMethod.GET, "/api/produtos/*/historico-precos").hasAnyRole("ADMIN", "ESTOQUISTA");
+                    req.requestMatchers(HttpMethod.GET, "/api/estoque/lotes-proximos-validade").hasAnyRole("ADMIN", "ESTOQUISTA");
                     req.requestMatchers(HttpMethod.GET, "/home", "/meus-dados").authenticated();
                     req.requestMatchers(HttpMethod.GET, "/funcionarios", "/funcionarios/cadastrar", "/balanco-financeiro").hasRole("ADMIN");
                     req.requestMatchers(HttpMethod.POST, "/funcionarios/cadastrar").hasRole("ADMIN");
