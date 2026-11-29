@@ -1,0 +1,29 @@
+.content { padding: 30px; }
+.header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+.header h1 { margin-bottom: 8px; color: #0f172a; }
+.header p, .count { color: #64748b; }
+.count { font-size: 14px; white-space: nowrap; }
+.filters { display: flex; flex-wrap: wrap; align-items: end; gap: 14px; margin-bottom: 18px; padding: 18px; border-radius: 12px; background: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06); }
+.filters label { display: grid; gap: 6px; color: #475569; font-size: 13px; font-weight: 600; }
+.filters input, .filters select { min-width: 170px; height: 38px; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff; color: #0f172a; font: inherit; }
+.filter-actions { display: flex; align-items: center; gap: 12px; height: 38px; }
+.filter-actions button { height: 38px; padding: 0 16px; border: 0; border-radius: 6px; background: #2563eb; color: #fff; font-weight: 600; cursor: pointer; }
+.filter-actions button:hover { background: #1d4ed8; }
+.filter-actions a { color: #2563eb; font-size: 14px; }
+.card { overflow: hidden; padding: 0; border-radius: 12px; background: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08); }
+.table-wrapper { overflow-x: auto; }
+table { width: 100%; min-width: 720px; border-collapse: collapse; }
+thead { background: #f1f5f9; color: #334155; }
+th, td { padding: 14px 16px; border-bottom: 1px solid #e2e8f0; text-align: left; vertical-align: top; }
+th { font-size: 13px; font-weight: 700; }
+td { color: #334155; font-size: 14px; }
+tbody tr:last-child td { border-bottom: 0; }
+.date { white-space: nowrap; }
+.action { display: inline-block; padding: 4px 9px; border-radius: 999px; background: #eff6ff; color: #1d4ed8; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.details { max-width: 480px; overflow-wrap: anywhere; }
+.empty { padding: 36px 20px; color: #64748b; text-align: center; }
+@media (max-width: 700px) {
+    .main { margin-left: 0; padding: 16px; }
+    .content { padding: 16px 0; }
+    .header { align-items: flex-start; flex-direction: column; }
+}

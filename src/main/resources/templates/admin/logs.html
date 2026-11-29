@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Logs do sistema</title>
+    <link rel="stylesheet" th:href="@{/css/fragments.css}">
+    <link rel="stylesheet" th:href="@{/css/logs.css}">
+    <link rel="icon" type="image/png" th:href="@{/img/logo.png}">
+</head>
+<body>
+    <div th:replace="~{fragments/fragments :: barra-lateral}"></div>
+    <main class="main">
+        <div th:replace="~{fragments/fragments :: cabecalho}"></div>
+        <section class="content">
+            <div class="header">
+                <div>
+                    <h1>Logs do sistema</h1>
+                    <p>Atividades recentes registradas no sistema.</p>
+                </div>
+                <span class="count" th:text="|${logs.size()} registros recentes|">0 registros recentes</span>
+            </div>
+            <form class="filters" method="get" th:action="@{/admin/logs}">
+                <label>
+                    De
+                    <input type="date" name="de" th:value="${de}">
+                </label>
+                <label>
+                    Até
+                    <input type="date" name="ate" th:value="${ate}">
+                </label>
+                <label>
+                    Usuário
+                    <input type="search" name="usuario" placeholder="Nome do usuário" th:value="${usuarioFiltro}">
+                </label>
+                <label>
+                    Ação
+                    <select name="acao">
+                        <option value="">Todas</option>
+                        <option value="Login realizado" th:selected="${acaoFiltro == 'Login realizado'}">Login realizado</option>
+                        <option value="Funcionário cadastrado" th:selected="${acaoFiltro == 'Funcionário cadastrado'}">Funcionário cadastrado</option>
+                        <option value="Funcionário atualizado" th:selected="${acaoFiltro == 'Funcionário atualizado'}">Funcionário atualizado</option>
+                        <option value="Funcionário desativado" th:selected="${acaoFiltro == 'Funcionário desativado'}">Funcionário desativado</option>
+                        <option value="Produto cadastrado" th:selected="${acaoFiltro == 'Produto cadastrado'}">Produto cadastrado</option>
+                        <option value="Produto atualizado" th:selected="${acaoFiltro == 'Produto atualizado'}">Produto atualizado</option>
+                        <option value="Lote registrado" th:selected="${acaoFiltro == 'Lote registrado'}">Lote registrado</option>
+                        <option value="Venda registrada" th:selected="${acaoFiltro == 'Venda registrada'}">Venda registrada</option>
+                        <option value="Preço de produto alterado" th:selected="${acaoFiltro == 'Preço de produto alterado'}">Preço de produto alterado</option>
+                    </select>
+                </label>
+                <div class="filter-actions">
+                    <button type="submit">Filtrar</button>
+                    <a th:href="@{/admin/logs}">Limpar</a>
+                </div>
+            </form>
+            <div class="card">
+                <div class="table-wrapper" th:if="${!#lists.isEmpty(logs)}">
+                    <table>
+                        <thead><tr><th>Data e hora</th><th>Usuário</th><th>Ação</th><th>Detalhes</th></tr></thead>
+                        <tbody>
+                            <tr th:each="log : ${logs}">
+                                <td class="date" th:text="${log.dataHora}"></td>
+                                <td th:text="${log.usuario}"></td>
+                                <td><span class="action" th:text="${log.acao}"></span></td>
+                                <td class="details" th:text="${log.detalhes}"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="empty" th:if="${#lists.isEmpty(logs)}">Ainda não há atividades registradas.</p>
+            </div>
+        </section>
+    </main>
+    <script th:src="@{/js/home.js}"></script>
+</body>
+</html>
