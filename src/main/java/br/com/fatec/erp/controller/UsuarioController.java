@@ -28,13 +28,14 @@ public class UsuarioController {
     }
 
     @PostMapping("/cadastrar")
-    public String cadastrarFuncionario(@Valid UsuarioDTO usuarioDTO, BindingResult result, RedirectAttributes redirect) {
+    public String cadastrarFuncionario(@Valid UsuarioDTO usuarioDTO, BindingResult result, RedirectAttributes redirect,
+                                       @AuthenticationPrincipal UsuarioSecurity autor) {
         if (result.hasErrors()) {
             return "cadastro-funcionario";
         }
 
         try {
-            usuarioService.cadastrar(usuarioDTO);
+            usuarioService.cadastrar(usuarioDTO, autor.getUsuario());
             redirect.addFlashAttribute("sucesso", "Usuário cadastrado com sucesso!");
             return "redirect:/funcionarios/cadastrar";
         } catch (Exception e) {
@@ -92,17 +93,19 @@ public class UsuarioController {
 
     @PostMapping("/atualizar")
     public String atualizarUsuario(@ModelAttribute UsuarioAtualizarDTO dto,
-                                   RedirectAttributes redirect) {
+                                   RedirectAttributes redirect,
+                                   @AuthenticationPrincipal UsuarioSecurity autor) {
 
-        usuarioService.atualizar(dto.id(), dto);
+        usuarioService.atualizar(dto.id(), dto, autor.getUsuario());
 
         redirect.addFlashAttribute("sucesso", "Usuário atualizado com sucesso!");
         return "redirect:/funcionarios";
     }
 
     @PostMapping("/deletar/{id}")
-    public String deletarUsuario(@PathVariable Long id) throws Exception {
-        usuarioService.deletar(id);
+    public String deletarUsuario(@PathVariable Long id,
+                                 @AuthenticationPrincipal UsuarioSecurity autor) throws Exception {
+        usuarioService.deletar(id, autor.getUsuario());
         return "redirect:/funcionarios";
     }
 }

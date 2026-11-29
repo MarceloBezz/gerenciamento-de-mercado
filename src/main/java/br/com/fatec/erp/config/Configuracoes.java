@@ -22,8 +22,9 @@ public class Configuracoes {
                     req.requestMatchers(HttpMethod.GET, "/api/produtos/*/historico-precos").hasAnyRole("ADMIN", "ESTOQUISTA");
                     req.requestMatchers(HttpMethod.GET, "/api/estoque/lotes-proximos-validade").hasAnyRole("ADMIN", "ESTOQUISTA");
                     req.requestMatchers(HttpMethod.GET, "/home", "/meus-dados").authenticated();
-                    req.requestMatchers(HttpMethod.GET, "/funcionarios", "/funcionarios/cadastrar", "/balanco-financeiro").hasRole("ADMIN");
-                    req.requestMatchers(HttpMethod.POST, "/funcionarios/cadastrar").hasRole("ADMIN");
+                    req.requestMatchers("/admin/logs", "/admin/logs/**").hasRole("ADMIN");
+                    req.requestMatchers("/funcionarios", "/funcionarios/**").hasRole("ADMIN");
+                    req.requestMatchers(HttpMethod.GET, "/balanco-financeiro").hasRole("ADMIN");
                     req.requestMatchers(HttpMethod.GET, "/estoque", "/produtos/**").hasRole("ESTOQUISTA");
                     req.requestMatchers(HttpMethod.POST, "/produtos/**").hasRole("ESTOQUISTA");
                     req.requestMatchers(HttpMethod.GET, "/caixa").hasRole("CAIXA");

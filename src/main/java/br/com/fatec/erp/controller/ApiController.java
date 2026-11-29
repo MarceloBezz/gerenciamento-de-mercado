@@ -85,9 +85,11 @@ public class ApiController {
 
     // ================= GESTÃO DE LOTES =================
     @PostMapping("/lote")
-    public ResponseEntity<?> cadastrarLote(@RequestBody @Valid LoteDTO dto) {
+    public ResponseEntity<?> cadastrarLote(@RequestBody @Valid LoteDTO dto,
+                                           @AuthenticationPrincipal UsuarioSecurity usuarioLogado) {
         try {
-            var lote = loteService.cadastrar(dto);
+            var autor = usuarioLogado == null ? null : usuarioLogado.getUsuario();
+            var lote = loteService.cadastrar(dto, autor);
             return ResponseEntity.ok().body(lote);
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(e.getMessage());

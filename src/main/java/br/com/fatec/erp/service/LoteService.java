@@ -4,6 +4,7 @@ import br.com.fatec.erp.exception.LoteInvalidoException;
 import br.com.fatec.erp.model.Estoque;
 import br.com.fatec.erp.model.Lote;
 import br.com.fatec.erp.model.Produto;
+import br.com.fatec.erp.model.Usuario;
 import br.com.fatec.erp.model.dto.AlertaValidadeDTO;
 import br.com.fatec.erp.model.dto.LoteDTO;
 import br.com.fatec.erp.repository.EstoqueRepository;
@@ -21,26 +22,31 @@ public class LoteService {
     private final LoteRepository loteRepository;
     private final ProdutoRepository produtoRepository;
     private final EstoqueRepository estoqueRepository;
+    private final AuditoriaService auditoriaService;
 
-    public LoteService(LoteRepository loteRepository, ProdutoRepository produtoRepository, EstoqueRepository estoqueRepository) {
+    public LoteService(LoteRepository loteRepository, ProdutoRepository produtoRepository, EstoqueRepository estoqueRepository,
+                       AuditoriaService auditoriaService) {
         this.loteRepository = loteRepository;
         this.produtoRepository = produtoRepository;
         this.estoqueRepository = estoqueRepository;
+        this.auditoriaService = auditoriaService;
     }
 
-@Transactional
-public Lote cadastrar(LoteDTO dto) {
-    if (dto.quantidade() == null || dto.quantidade() <= 0) {
-        throw new LoteInvalidoException("Erro: A quantidade do lote precisa ser maior que zero!");
+    @Transactional
+    public Lote cadastrar(LoteDTO dto, Usuario autor) {
+        if (dto.quantidade() == null || dto.quantidade() <= 0) {
+            throw new LoteInvalidoException("Erro: A quantidade do lote precisa ser maior que zero!");
+        }
+        Produto produto = produtoRepository.findById(dto.produtoID())
+                .orElseThrow(() -> new RuntimeException("Produto não encontrado!"));
+
+        Lote lote = loteRepository.save(new Lote(dto, produto));
+        Estoque estoque = estoqueRepository.findByProduto(produto).get();
+        estoque.setQuantidade(estoque.getQuantidade() + dto.quantidade());
+        auditoriaService.registrar(autor, "Lote registrado",
+                "Lote #" + lote.getId() + " registrado para o produto #" + produto.getId() + ".");
+        return lote;
     }
-    Produto produto = produtoRepository.findById(dto.produtoID())
-            .orElseThrow(() -> new RuntimeException("Produto não encontrado!"));
-            
-    Lote lote = loteRepository.save(new Lote(dto, produto));
-    Estoque estoque = estoqueRepository.findByProduto(produto).get();
-    estoque.setQuantidade(estoque.getQuantidade() + dto.quantidade());
-    return lote;
-}
 
     public List<AlertaValidadeDTO> buscarAlertasValidadeProxima() {
         LocalDate hoje = LocalDate.now();

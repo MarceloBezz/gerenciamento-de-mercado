@@ -22,10 +22,13 @@ public class UsuarioService {
 
     private final UsuarioRepository usuarioRepository;
     private final PasswordEncoder passwordEncoder;
+    private final AuditoriaService auditoriaService;
 
-    public UsuarioService(UsuarioRepository usuarioRepository, PasswordEncoder passwordEncoder) {
+    public UsuarioService(UsuarioRepository usuarioRepository, PasswordEncoder passwordEncoder,
+                          AuditoriaService auditoriaService) {
         this.usuarioRepository = usuarioRepository;
         this.passwordEncoder = passwordEncoder;
+        this.auditoriaService = auditoriaService;
     }
 
     private boolean validarSenha(String senha) {
@@ -38,13 +41,16 @@ public class UsuarioService {
         return false;
     }
 
-    public Usuario cadastrar(UsuarioDTO dto) throws Exception {
+    @Transactional
+    public Usuario cadastrar(UsuarioDTO dto, Usuario autor) throws Exception {
         Usuario usuario = new Usuario(dto);
         usuario.setSenha(passwordEncoder.encode(usuario.getSenha()));
         if (usuarioRepository.existsByEmailIgnoringCase(usuario.getEmail())) {
             throw new Exception("Usuário já cadastrado!");
         }
-        return usuarioRepository.save(usuario);
+        Usuario salvo = usuarioRepository.save(usuario);
+        auditoriaService.registrar(autor, "Funcionário cadastrado", "Funcionário #" + salvo.getId() + " cadastrado.");
+        return salvo;
     }
 
     public Usuario buscarPorId(Long id) throws Exception {
@@ -59,7 +65,8 @@ public class UsuarioService {
         return usuarioRepository.findByAtivoTrue();
     }
 
-    public void atualizar(Long id, UsuarioAtualizarDTO dto) {
+    @Transactional
+    public void atualizar(Long id, UsuarioAtualizarDTO dto, Usuario autor) {
         Usuario usuario = usuarioRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Usuário não encontrado"));
 
@@ -72,12 +79,14 @@ public class UsuarioService {
         }
 
         usuarioRepository.save(usuario);
+        auditoriaService.registrar(autor, "Funcionário atualizado", "Dados do funcionário #" + id + " atualizados.");
     }
 
     @Transactional
-    public void deletar(Long id) {
+    public void deletar(Long id, Usuario autor) {
         var usuario = usuarioRepository.findById(id).orElseThrow();
         usuario.setAtivo(false);
+        auditoriaService.registrar(autor, "Funcionário desativado", "Funcionário #" + id + " desativado.");
     }
 }
 

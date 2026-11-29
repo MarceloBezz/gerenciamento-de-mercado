@@ -30,13 +30,15 @@ public class VendaService {
     private final ProdutoRepository produtoRepository;
     private final EstoqueRepository estoqueRepository;
     private final UsuarioRepository usuarioRepository;
+    private final AuditoriaService auditoriaService;
 
     public VendaService(VendaRepository vendaRepository, ProdutoRepository produtoRepository,
-            UsuarioRepository usuarioRepository, EstoqueRepository estoqueRepository) {
+            UsuarioRepository usuarioRepository, EstoqueRepository estoqueRepository, AuditoriaService auditoriaService) {
         this.vendaRepository = vendaRepository;
         this.produtoRepository = produtoRepository;
         this.estoqueRepository = estoqueRepository;
         this.usuarioRepository = usuarioRepository;
+        this.auditoriaService = auditoriaService;
     }
 
     @Transactional
@@ -57,7 +59,9 @@ public class VendaService {
             estoque.setQuantidade(estoque.getQuantidade() - dto.quantidade());
         }
 
-        return new DadosVenda(vendaRepository.save(venda));
+        Venda vendaSalva = vendaRepository.save(venda);
+        auditoriaService.registrar(vendedor, "Venda registrada", "Venda #" + vendaSalva.getId() + " registrada.");
+        return new DadosVenda(vendaSalva);
     }
 
     public Page<DadosVenda> listarVendas(Pageable pageable) {

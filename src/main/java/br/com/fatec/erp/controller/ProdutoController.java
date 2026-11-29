@@ -44,10 +44,10 @@ public class ProdutoController {
 
         String mensagem = "";
         if (dto.id() != null) {
-            produtoService.alterarProduto(dto);
+            produtoService.alterarProduto(dto, usuario.getUsuario());
             mensagem = "Produto alterado com sucesso!";
         } else {
-            produtoService.salvarProduto(dto);
+            produtoService.salvarProduto(dto, usuario.getUsuario());
             mensagem = "Produto cadastrado com sucesso!";
         }
         redirect.addFlashAttribute("sucesso", mensagem);

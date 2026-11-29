@@ -54,6 +54,7 @@ class VendaServiceTest {
                 vendaRepository,
                 mock(ProdutoRepository.class),
                 mock(UsuarioRepository.class),
-                mock(EstoqueRepository.class));
+                mock(EstoqueRepository.class),
+                mock(AuditoriaService.class));
     }
 }
